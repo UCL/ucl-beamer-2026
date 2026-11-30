@@ -2,6 +2,9 @@
 
 A LaTeX Beamer theme following the [UCL 2026 brand guidelines](https://www.ucl.ac.uk/brand-and-experience/brand/visual-guidelines).
 
+**Accessible, tagged PDFs:** Beamer cannot produce tagged PDF (PDF/UA), which screen readers need.
+[`ltx-talk/`](ltx-talk/) has the same look for the [`ltx-talk`](https://ctan.org/pkg/ltx-talk) class, which builds slides to tagged PDF/UA-2; see [its README](ltx-talk/README.md).
+
 ## Requirements
 
 - **XeLaTeX** or **LuaLaTeX** (pdfLaTeX is not supported due to font requirements)

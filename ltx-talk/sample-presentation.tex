@@ -1,0 +1,111 @@
+% Sample deck for the UCL 2026 ltx-talk theme: shows each feature once, and is the regression test
+% (./build.sh sample-presentation.tex, run in this folder, must end in PASS).
+
+\DocumentMetadata{lang=en-GB, pdfstandard=ua-2, pdfversion=2.0, tagging=on}
+\documentclass[frame-title-arg]{ltx-talk}
+\usepackage{talkthemeUCL2026}
+
+\usepackage{tabularx}
+\usepackage{array}
+\usetikzlibrary{positioning,arrows.meta}
+
+\title{Sample presentation\\in the UCL 2026 theme}
+\author{Names of Presenters}
+\institute{Type in your faculty/department/unit}
+\date{Date}
+% \title contains \\, so give the PDF title explicitly
+\hypersetup{pdftitle={Sample presentation in the UCL 2026 theme}, pdfdisplaydoctitle=true,
+  colorlinks=true, urlcolor=darkblue, linkcolor=darkblue}
+
+\begin{document}
+
+\maketitle
+\speakernote{A note outside a frame goes with the slide just shown: here, the title slide.}
+
+\sectionframe{Text}
+
+\begin{frame}{Lists}
+  \begin{itemize}
+    \item Body text is 24pt: about five short bullets fit on a frame
+    \item \alert{Alerted text} is darkorange (a maroon)
+    \item Second level:
+      \begin{itemize}
+        \item \texttt{\textbackslash small} is 18pt, \texttt{\textbackslash footnotesize} 16pt
+      \end{itemize}
+  \end{itemize}
+  \begin{enumerate}
+    \item Numbered lists use the same purple labels
+    \item Links work: \url{https://www.ucl.ac.uk/brand-and-experience}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Building up a slide}
+  \begin{itemize}
+    \item Shown first
+    \pause
+    \item Shown second; only the complete slide is tagged, so a screen reader hears each item once
+  \end{itemize}
+  \speakernote{Speaker notes go to sample-presentation.pdfpc, for pdfpc; both steps of this slide get them.}
+  \speakernote{Several notes on a slide become a list, with \emph{emphasis} kept.}
+\end{frame}
+
+\begin{frame}{Columns}
+  \begin{columns}[t]
+    \begin{column}[t]{.48\textwidth}
+      \textbf{Left}
+      \begin{itemize}
+        \item columns take [t], [c] or [b], not beamer's [T]
+      \end{itemize}
+    \end{column}
+    \begin{column}[t]{.48\textwidth}
+      \textbf{Right}
+      \begin{itemize}
+        \item each column is read in full before the next
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[vertical-alignment=center]{A centred frame}
+  \begin{tikzpicture}
+    \node [fill=palepurple, text width=25cm, inner sep=.8cm, align=left]
+      {\LARGE A box of text drawn with TikZ\\[.4em]\normalsize stays ordinary, readable text: no alt text needed.};
+  \end{tikzpicture}
+\end{frame}
+
+\sectionframe{Tables and figures}
+
+\begin{frame}{A table with a header row}
+  \small
+  % Without this, the first row is tagged as data, not as column headers
+  \tagpdfsetup{table/header-rows=1}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright}p{5cm}>{\raggedright\arraybackslash}X@{}}
+    \textbf{Colour} & \textbf{Use} \\\hline
+    {\color{darkpurple}\textbf{darkpurple}}, {\color{brightpurple}\textbf{brightpurple}} & title and section slides, frame titles, the stripe \\\hline
+    {\color{darkblue}\textbf{darkblue}}, {\color{darktealgreen}\textbf{darktealgreen}}, {\color{darkorange}\textbf{darkorange}} & charts and figures (with blue, orange, fuchsia, tealgreen, darkfuchsia) \\\hline
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{A diagram}
+  % A picture whose meaning is in its arrangement gets alt text; it then reads as one figure
+  \begin{tikzpicture}[
+      alt={Diagram: a source file goes through LuaLaTeX to a tagged PDF, which veraPDF then checks against PDF/UA-2.},
+      box/.style={draw=darkpurple, line width=1.5pt, fill=palepurple, text width=6cm, minimum height=2.5cm, align=center},
+      arr/.style={-{Stealth[length=4mm]}, line width=1.5pt, darkpurple}]
+    \node [box] (a) {\textbf{talk.tex}};
+    \node [box, right=2cm of a] (b) {\textbf{LuaLaTeX}\\\small tagging=on};
+    \node [box, right=2cm of b] (c) {\textbf{veraPDF}\\\small PDF/UA-2};
+    \draw [arr] (a) -- (b);
+    \draw [arr] (b) -- (c);
+  \end{tikzpicture}
+\end{frame}
+
+\appendix
+\section{Backup}
+
+\begin{frame}{Backup slides}
+  After \texttt{\textbackslash appendix}: frames for the handout or questions, kept out of the main sequence.
+\end{frame}
+
+\end{document}
