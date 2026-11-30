@@ -1,0 +1,206 @@
+% UCL 2026 look for the ltx-talk class, which produces tagged (PDF/UA-2) output.
+% Ported by hand from the beamer theme UCL/ucl-beamer-2026 (commit 866c2fa); ltx-talk cannot load beamer themes.
+% Needs ltx-talk >= 0.6.10, LuaLaTeX, and UCL Sans (or Aptos).
+% Finds logo/ either next to the document or anywhere on TEXINPUTS (e.g. TEXINPUTS=<repository root>//:).
+% Load after \documentclass[frame-title-arg]{ltx-talk}.
+% Provides \sectionframe{<title>}: a section heading plus a divider slide in the title-page style.
+% Provides \speakernote{<text>}: a note for the pdfpc presenter console, written to <jobname>.notes.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{talkthemeUCL2026}[2026/10/24 v0.1 UCL 2026 theme for ltx-talk]
+
+\IfClassAtLeastTF{ltx-talk}{2026-10-13}{}{%
+  \PackageWarning{talkthemeUCL2026}{ltx-talk older than 0.6.10 (2026-10-13); layout and tagging untested}}
+
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+
+% ================
+%   Page and fonts
+% ================
+
+% Same page as the UCL PowerPoint template; text starts right of the 1cm stripe plus 3cm margin
+\geometry{paperwidth=33.867cm, paperheight=19.05cm,
+  lmargin=4cm, rmargin=3cm, tmargin=4.2cm, bmargin=2.4cm,
+  headheight=2.2cm, headsep=1.1cm, footskip=1.2cm}
+
+\IfFontExistsTF{UCL Sans}{%
+  \def\ucl@font{UCL Sans}%
+}{%
+  \IfFontExistsTF{Aptos}{\def\ucl@font{Aptos}}{%
+    \PackageError{talkthemeUCL2026}{This theme requires either UCL Sans or Aptos}{Install one of them}}%
+}
+\setmainfont{\ucl@font}[UprightFont=* Regular, BoldFont=* SemiBold, ItalicFont=* Italic, BoldItalicFont=* Bold Italic]
+\setsansfont{\ucl@font}[UprightFont=* Regular, BoldFont=* SemiBold, ItalicFont=* Italic, BoldItalicFont=* Bold Italic]
+
+\renewcommand{\normalsize}{\fontsize{24}{26}\selectfont}
+\renewcommand{\tiny}{\fontsize{12}{14}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{14}{17}\selectfont}
+\renewcommand{\small}{\fontsize{18}{20}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{16}{19}\selectfont}
+\renewcommand{\large}{\fontsize{27}{32}\selectfont}
+\renewcommand{\Large}{\fontsize{32}{38}\selectfont}
+\renewcommand{\LARGE}{\fontsize{36}{38}\selectfont}
+\renewcommand{\huge}{\fontsize{42}{48}\selectfont}
+\renewcommand{\Huge}{\fontsize{54}{64}\selectfont}
+\normalsize
+
+% No hyphenation on slides
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% ================
+%      Colours
+% ================
+
+% https://www.ucl.ac.uk/brand-and-experience/brand/visual-guidelines/colour
+\definecolor{darkpurple}{HTML}{361A54}
+\definecolor{brightpurple}{HTML}{993BFF}
+\definecolor{midpurple}{HTML}{BA82FF}
+\definecolor{offwhite}{HTML}{FAFAFA}
+\definecolor{lightpurple}{HTML}{DDBDFF}
+\definecolor{palepurple}{HTML}{EEDEFF}
+\definecolor{heritageblue}{HTML}{30D6FF}
+% Chart colours from the PPTX template
+\definecolor{darkblue}{HTML}{002EA6}
+\definecolor{darkorange}{HTML}{781C1C}
+\definecolor{darkfuchsia}{HTML}{9E1A54}
+\definecolor{darktealgreen}{HTML}{005E5C}
+\definecolor{blue}{HTML}{5487FF}
+\definecolor{orange}{HTML}{E36C2A}
+\definecolor{fuchsia}{HTML}{ED367D}
+\definecolor{tealgreen}{HTML}{00A19D}
+
+\DeclareColor{alert}{darkorange}
+\DeclareColor{structure}{darkpurple}
+
+% ================
+%   Frame titles
+% ================
+
+\EditInstance{header}{std}{color=darkpurple}
+\EditInstance{frametitle}{header}{font=\LARGE\bfseries, after-vspace=0pt}
+% ltx-talk tags frame titles H4, leaving room for subsections (H2, H3); these decks use sections only,
+% so make them H2 rather than skip two heading levels
+\tagpdfsetup{role/new-tag = frametitle/H2}
+\EditInstance{footer}{std}{element-order=}
+% Content starts at the top, as in the beamer theme's [t]; frames can still ask for vertical-alignment=center
+\ExplSyntaxOn
+\keys_set:nn { talk / frame } { vertical-alignment = top }
+\ExplSyntaxOff
+
+% ================
+%      Lists
+% ================
+
+\renewcommand{\labelitemi}{{\color{darkpurple}\raisebox{0.4ex}{\rule{0.4ex}{0.4ex}}}}
+\renewcommand{\labelitemii}{{\color{darkpurple}\raisebox{0.4ex}{\rule{0.3ex}{0.3ex}}}}
+\renewcommand{\labelitemiii}{\labelitemii}
+\renewcommand{\labelenumi}{{\color{darkpurple}\theenumi.}}
+\renewcommand{\theenumii}{\alph{enumii}}
+\renewcommand{\labelenumii}{{\color{darkpurple}\theenumii.}}
+\setlength{\leftmargini}{1.2em}
+\setlength{\leftmarginii}{1.2em}
+\setlength{\labelsep}{.4em}
+
+% ================
+%   Backgrounds
+% ================
+
+% Drawn at shipout, so outside the tag tree; the logo is marked as an artifact.
+% Content slides: 1cm bright purple stripe, logo bottom right.
+% Title and section slides (\ucldarkpage inside the frame): dark purple page, 3.76cm stripe, inverted logo.
+\newif\ifucl@dark
+\newcommand{\ucldarkpage}{\global\ucl@darktrue}
+\AddToHook{shipout/background}{%
+  \ifucl@dark
+    \put(0,-\paperheight){\color{darkpurple}\rule{\paperwidth}{\paperheight}}%
+    \put(0,-\paperheight){\color{brightpurple}\rule{3.76cm}{\paperheight}}%
+    \put(\dimexpr\paperwidth-9cm\relax,-\dimexpr\paperheight-.75cm\relax){%
+      \includegraphics[artifact, width=7.9cm]{logo/ucl-logo--primary-inverted.pdf}}%
+  \else
+    \put(0,-\paperheight){\color{brightpurple}\rule{1cm}{\paperheight}}%
+    \put(\dimexpr\paperwidth-5.3cm\relax,-\dimexpr\paperheight-.8cm\relax){%
+      \includegraphics[artifact, height=1.2cm]{logo/ucl-logo--primary.pdf}}%
+  \fi}
+\AddToHook{shipout/after}{\global\ucl@darkfalse}
+
+% ================
+%    Title page
+% ================
+
+\protected\def\ucl@indent{\leftskip=2.4cm\relax}% text starts at 6.4cm, right of the wide stripe
+% Title top left, author and date lower down, institute at the bottom; all white on dark purple
+\EditTemplateDefaults{titlepage}{talk}{element-order={title, subtitle, author, date, institute}, horizontal-alignment=left, vertical-alignment=top}
+\EditInstance{titlepage-element}{title}{color=white, font=\ucl@indent\huge\bfseries, before-skip=-2.6cm}
+\EditInstance{titlepage-element}{author}{color=white, font=\ucl@indent\normalsize, before-skip=4.3cm}
+\EditInstance{titlepage-element}{date}{color=white, font=\ucl@indent\small, before-skip=.2cm, after-skip=0pt}
+\EditInstance{titlepage-element}{institute}{color=white, font=\ucl@indent\small, before-skip=3.4cm}
+\EditInstance{titlepage-element}{subtitle}{color=white, font=\ucl@indent\normalsize}
+\AddToHook{cmd/maketitle/before}{\ucldarkpage}
+
+% ================
+%  Section slides
+% ================
+
+% Outline entries and internal links show the whole slide; hyperref's default XYZ view
+% lands at the \section anchor, below the frame title.
+\hypersetup{pdfview=Fit}
+
+% \section gives the heading in the tag tree (H1) and the bookmark;
+% the slide repeats the title visually, so its text is an artifact rather than read twice.
+\ExplSyntaxOn
+\NewDocumentCommand \sectionframe { m }
+  {
+    \section {#1}
+    \begin{frame}[vertical-alignment=center]{}
+      \ucldarkpage
+      \tag_mc_end_push:
+      \tag_mc_begin:n { artifact }
+      \leftskip=2.4cm \relax
+      \huge \bfseries \color{white} #1 \par
+      \tag_mc_end:
+      \tag_mc_begin_pop:n { }
+    \end{frame}
+  }
+
+% PDF outline: ltx-talk bookmarks sections only, so add one per titled frame, below its section.
+% \frametitle runs once per overlay, so only the first slide of a frame gets one.
+% Reads ltx-talk internals (\g__talk_frame_title_tl, \g__talk_frame_int); recheck on ltx-talk updates.
+\int_new:N \g__uclt_bookmarked_frame_int
+\AddToHook { cmd / frametitle / after }
+  {
+    \tl_if_blank:VF \g__talk_frame_title_tl
+      {
+        \int_compare:nNnF { \g__talk_frame_int } = { \g__uclt_bookmarked_frame_int }
+          {
+            \int_gset_eq:NN \g__uclt_bookmarked_frame_int \g__talk_frame_int
+            \use:e
+              {
+                \exp_not:N \pdfbookmark [2]
+                  { \exp_not:V \g__talk_frame_title_tl }
+                  { uclframe. \int_use:N \g__talk_frame_int }
+              }
+          }
+      }
+  }
+
+% ================
+%  Speaker notes
+% ================
+
+% ltx-talk has no \note yet (ltx-talk#156), so notes go to <jobname>.notes, one line per note:
+% the PDF page number, a space, the note as written. build.sh turns that into <jobname>.pdfpc
+% for the pdfpc presenter console; nothing of the notes ends up in the PDF or its tag tree.
+% Inside a frame the note is written at shipout, so every overlay step of the frame gets it;
+% outside a frame (after \maketitle, \sectionframe) it goes with the slide just shipped.
+% Reads ltx-talk internals (\l__talk_frame_bool); recheck on ltx-talk updates.
+\iow_new:N \g__uclt_notes_iow
+\iow_open:Nn \g__uclt_notes_iow { \c_sys_jobname_str .notes }
+\NewDocumentCommand \speakernote { +m }
+  {
+    \bool_if:NTF \l__talk_frame_bool
+      { \iow_shipout_x:Nn \g__uclt_notes_iow { \int_use:N \c@page \c_space_tl \exp_not:n {#1} } }
+      { \iow_now:Ne \g__uclt_notes_iow { \int_eval:n { \c@page - 1 } \c_space_tl \exp_not:n {#1} } }
+  }
+\ExplSyntaxOff

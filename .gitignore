@@ -7,3 +7,7 @@
 *.snm
 *.synctex.gz
 *.toc
+*.xdv
+*-luamml-mathml.html
+*.notes
+*.pdfpc
